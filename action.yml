@@ -1,0 +1,41 @@
+name: Congrats PR Number
+description: Post a congrats comment when a pull request hits a milestone number, like 1000 or 10000.
+author: stavares843
+branding:
+  icon: gift
+  color: purple
+
+inputs:
+  numbers:
+    description: Comma separated list of PR numbers to celebrate.
+    required: false
+    default: "1000,10000"
+  every:
+    description: Also celebrate every multiple of this number (for example 500). Empty means off.
+    required: false
+    default: ""
+  message:
+    description: Comment to post. {number} and {author} are replaced with the PR number and the author's login.
+    required: false
+    default: "Congrats @{author}, you opened pull request #{number} in this repository! :tada:"
+  github-token:
+    description: Token used to post the comment. Needs pull-requests write access.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  matched:
+    description: "\"true\" if the PR number matched and the comment was posted, otherwise \"false\"."
+    value: ${{ steps.congrats.outputs.matched }}
+
+runs:
+  using: composite
+  steps:
+    - id: congrats
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        INPUT_NUMBERS: ${{ inputs.numbers }}
+        INPUT_EVERY: ${{ inputs.every }}
+        INPUT_MESSAGE: ${{ inputs.message }}
+      run: '"$GITHUB_ACTION_PATH/entrypoint.sh"'

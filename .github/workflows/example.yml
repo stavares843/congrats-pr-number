@@ -1,0 +1,22 @@
+# Example and self-test. Copy this into .github/workflows/ in your repo.
+# It never checks out or runs code from the pull request.
+name: Congrats PR number
+
+on:
+  pull_request_target:
+    types: [opened]
+
+permissions:
+  pull-requests: write
+  issues: write
+
+jobs:
+  congrats:
+    # Optional: skip starting a runner for other PRs. Keep in sync with `numbers`.
+    if: github.event.pull_request.number == 1000 || github.event.pull_request.number == 10000
+    runs-on: ubuntu-latest
+    steps:
+      - uses: stavares843/congrats-pr-number@main
+        with:
+          numbers: "1000,10000"
+          message: "Congrats @{author}, you opened pull request #{number} in this repository! :tada:"
