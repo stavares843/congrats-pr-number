@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Shellcheck
+        run: shellcheck entrypoint.sh tests/run.sh
+      - name: Unit tests (fake gh, no API calls)
+        run: bash tests/run.sh
+      - name: Smoke test the action on this PR (number not in list, so no API call)
+        if: github.event_name == 'pull_request'
+        id: smoke
+        uses: ./
+        with:
+          numbers: "999999999"
+      - name: Check output
+        if: github.event_name == 'pull_request'
+        env:
+          MATCHED: ${{ steps.smoke.outputs.matched }}
+        run: test "$MATCHED" = "false"
+
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: raven-actions/actionlint@v2.3.0
